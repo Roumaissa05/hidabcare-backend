@@ -3,11 +3,15 @@ import express from "express";
 import { auth } from "./src/auth.js";
 import { m1 } from "./src/m1.js";
 import { m2 } from "./src/m2.js";
-
+import { readFileSync } from "node:fs";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yaml";
 if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is missing in .env");
 
 const app = express();
 app.use(express.json());
+const spec = YAML.parse(readFileSync(new URL("./openapi.yaml", import.meta.url), "utf8"));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(spec));
 app.use("/auth", auth);
 app.use("/patients", m1); // M1
 app.use("/", m2); // M2
